@@ -44,19 +44,19 @@ for(let i=0;i<60;i++){let b=document.createElement('i');b.style.setProperty('--h
 setInterval(()=>{if(ambient)seconds++;$('#timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' / LOCAL EARTH TIME'},1000);$('#year').textContent=new Date().getFullYear();
 const canvas=$('#stars'),ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const starPalettes=[[244,215,181],[215,183,250],[197,228,255]];let starColor=[...starPalettes[0]],lastFrame=0;let stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*6.28}));function draw(t){const blend=reduced?1:1-Math.exp(-Math.min(t-lastFrame,100)/850);lastFrame=t;starColor=starColor.map((v,i)=>v+(starPalettes[mood][i]-v)*blend);const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;if(canvas.width!==Math.round(r.width*d)||canvas.height!==Math.round(r.height*d)){canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,r.height);stars.forEach(s=>{
 const x=s.x*r.width,y=s.y*r.height;
-const shimmer=reduced?.85:.45+(Math.sin(t*.0012+s.p)+1)*.275;
+const shimmer=reduced?.78:.5+(Math.sin(t*.00085+s.p)+1)*.225;
 const color=starColor.map(Math.round).join(',');
-const radius=(7+s.r*10)*(reduced?1:.8+shimmer*.35);
+const radius=(5+s.r*7)*(reduced?1:.88+shimmer*.18);
 const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
-halo.addColorStop(0,`rgba(${color},${shimmer*.9})`);
-halo.addColorStop(.18,`rgba(${color},${shimmer*.45})`);
-halo.addColorStop(.5,`rgba(${color},${shimmer*.12})`);
+halo.addColorStop(0,`rgba(${color},${shimmer*.7})`);
+halo.addColorStop(.18,`rgba(${color},${shimmer*.3})`);
+halo.addColorStop(.5,`rgba(${color},${shimmer*.07})`);
 halo.addColorStop(1,`rgba(${color},0)`);
 ctx.fillStyle=halo;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
-ctx.fillStyle=`rgba(${color},${shimmer})`;ctx.beginPath();ctx.arc(x,y,s.r*1.25,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=`rgba(${color},${shimmer})`;ctx.beginPath();ctx.arc(x,y,s.r*1.1,0,Math.PI*2);ctx.fill();
 if(s.r>1.12){
-ctx.strokeStyle=`rgba(${color},${shimmer*.75})`;ctx.lineWidth=.6;
-const ray=(4+s.r*3)*shimmer;ctx.beginPath();ctx.moveTo(x-ray,y);ctx.lineTo(x+ray,y);ctx.moveTo(x,y-ray);ctx.lineTo(x,y+ray);ctx.stroke();
+ctx.strokeStyle=`rgba(${color},${shimmer*.5})`;ctx.lineWidth=.6;
+const ray=(3+s.r*2.5)*shimmer;ctx.beginPath();ctx.moveTo(x-ray,y);ctx.lineTo(x+ray,y);ctx.moveTo(x,y-ray);ctx.lineTo(x,y+ray);ctx.stroke();
 }
 });if(!reduced)requestAnimationFrame(draw)}draw(0);if(reduced)addEventListener('resize',()=>draw(0));
 </script></body></html>
