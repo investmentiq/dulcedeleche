@@ -2,3 +2,12 @@ name = "mgl-sozluk-api"
 main = "worker.js"
 compatibility_date = "2026-09-25"
 workers_dev = true
+
+# Per-IP limit: 60 requests per minute per Cloudflare location.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
