@@ -56,4 +56,11 @@ aside{padding-top:20px}.asideHead{display:flex;justify-content:space-between;pad
 .eyebrow .sourceLink{color:inherit;text-decoration:none;opacity:.75}
 .eyebrow .sourceLink:hover,.eyebrow .sourceLink:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px}
 .siteNote{max-width:1180px;margin:0 auto;padding:28px 5vw 40px;color:var(--muted);font:9px var(--mono);letter-spacing:.04em;text-align:center;opacity:.7}
+/* Profile pictures */
+img.avatar{object-fit:cover;padding:0;background:var(--soft)}
+.avatar.isLetter{display:grid}
+.entryCard footer .authorLink{display:inline-flex;align-items:center;gap:7px}
+.miniAvatar{flex:none;width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--soft)}
+.miniAvatar.isLetter{display:inline-grid;place-items:center;border-color:var(--accent);color:var(--accent);font:700 9px var(--mono)}
 
+.entryCard footer{align-items:center}
