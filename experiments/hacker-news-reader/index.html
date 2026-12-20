@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1530"><meta name="description" content="Curious: a calmer, unofficial way to read Hacker News. Live stories, thoughtful conversations, and your own reading list."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><title>Curious — MGL reader for Hacker News</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mgl.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1530"><meta name="description" content="Curious: a calmer, unofficial way to read Hacker News. Live stories, thoughtful conversations, and your own reading list."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><title>Curious — MGL reader for Hacker News</title><link rel="stylesheet" href="style.css?v=curious1"><link rel="stylesheet" href="mgl.css?v=curious1"><style>
 .reader-size{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .reader-size button{min-width:38px;min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font-size:13px}
 .reader-size button:disabled{opacity:.4;cursor:default}
@@ -16,4 +16,4 @@
 const smaller=document.getElementById('text-smaller'),larger=document.getElementById('text-larger'),reset=document.getElementById('text-reset'),output=document.getElementById('text-size');
 function apply(){document.documentElement.style.setProperty('--reader-scale',scale);output.textContent=Math.round(scale*100)+'%';smaller.disabled=scale===levels[0];larger.disabled=scale===levels[levels.length-1];reset.disabled=scale===1;try{localStorage.setItem('mgl-hn-text-size',String(scale))}catch{}}
 smaller.onclick=()=>{scale=levels[Math.max(0,levels.indexOf(scale)-1)];apply()};larger.onclick=()=>{scale=levels[Math.min(levels.length-1,levels.indexOf(scale)+1)];apply()};reset.onclick=()=>{scale=1;apply()};apply()})();
-</script><script src="app.js"></script></body></html>
+</script><script src="app.js?v=curious1"></script></body></html>
