@@ -45,7 +45,8 @@ test('topic rendering reaches upstream unchanged and pagers cross 250', async ()
       return Response.json({ Success: true, Data: { Id:998540, Title:'pagination fixture', PageIndex:page, PageCount:400, Entries:[{Id:page, Content:`entry on page ${page}`}], EntryCounts:{Total:4000} } });
     });
     const { context, app } = client(`?topic=998540&page=${page}`);
-    context.fetch = url => api.worker.fetch(new Request(url));
+    // Browsers on the MGL site send this Origin; the bridge refuses requests without it.
+    context.fetch = url => api.worker.fetch(new Request(url, { headers: { Origin: 'https://mglabs.investilogiusa.com' } }));
     await vm.runInContext('render()', context);
     assert.match(app.innerHTML, new RegExp(`value="${page}"`));
     assert.match(app.innerHTML, new RegExp(`entry on page ${page}`));

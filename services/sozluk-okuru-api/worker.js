@@ -220,22 +220,45 @@ async function handleApi(url) {
   throw new Response("Not found", { status: 404 });
 }
 
+// Requests without an allowed Origin are refused, so the bridge only serves the MGL
+// site and local development. A script can still forge an Origin header, so the
+// per-IP rate limit below is what actually caps misuse.
+async function rateLimited(request, env) {
+  if (!env || !env.RATE_LIMITER) return false;
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const { success } = await env.RATE_LIMITER.limit({ key: ip });
+  return !success;
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    const isHealth = url.pathname.replace(/\/+$/, "") === "/v1/health";
+
+    if (!isHealth && !ALLOWED_ORIGINS.has(origin)) {
+      return json(request, { ok: false, error: "Origin not allowed" }, 403, 0);
+    }
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
     }
     if (request.method !== "GET") {
       return json(request, { ok: false, error: "Method not allowed" }, 405, 0);
     }
-
-    const origin = request.headers.get("Origin");
-    if (origin && !ALLOWED_ORIGINS.has(origin)) {
-      return json(request, { ok: false, error: "Origin not allowed" }, 403, 0);
+    if (await rateLimited(request, env)) {
+      return new Response(JSON.stringify({ ok: false, error: "Too many requests" }), {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Retry-After": "60",
+          ...corsHeaders(request)
+        }
+      });
     }
 
     try {
-      const result = await handleApi(new URL(request.url));
+      const result = await handleApi(url);
       return json(request, { ok: true, data: result.data }, 200, result.maxAge);
     } catch (error) {
       if (error instanceof Response) {
