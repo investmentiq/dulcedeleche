@@ -64,3 +64,18 @@ img.avatar{object-fit:cover;padding:0;background:var(--soft)}
 .miniAvatar.isLetter{display:inline-grid;place-items:center;border-color:var(--accent);color:var(--accent);font:700 9px var(--mono)}
 
 .entryCard footer{align-items:center}
+/* Author entries */
+.profileStats div.statLinkWrap{padding:0}
+.statLink{display:block;padding:28px 0;color:inherit;text-decoration:none;transition:background .15s}
+.statLink:hover,.statLink:focus-visible{background:var(--hover)}
+.statLink:hover strong,.statLink:focus-visible strong,.statLink span{color:var(--accent)}
+.authorHeading{display:flex;align-items:flex-end;gap:18px}
+.miniAvatar.heroAvatar{width:56px;height:56px;margin-bottom:8px;font-size:22px}
+.entryContext{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px}
+.entryTopic{color:var(--ink);font:650 15px/1.35 var(--sans);text-decoration:none;letter-spacing:-.01em}
+.entryTopic:hover,.entryTopic:focus-visible{color:var(--accent)}
+.pinnedTag{color:var(--accent);font:650 8px var(--mono);text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--accent);border-radius:999px;padding:2px 7px}
+.empty{color:var(--muted);font:14px var(--serif);padding:40px 0}
+@media(max-width:600px){.miniAvatar.heroAvatar{width:44px;height:44px}.authorHeading{gap:12px}}
+
+@media(max-width:600px){.authorHero{min-height:0}.authorHero .saveButton{display:inline-block;margin-top:20px}.authorHeading{align-items:center}.authorHeading .miniAvatar.heroAvatar{margin-bottom:0}}

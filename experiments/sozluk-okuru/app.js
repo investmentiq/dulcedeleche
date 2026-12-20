@@ -169,9 +169,12 @@ function avatarImg(url,nick,cls){
     ?'<img class="'+cls+'" src="'+escapeHtml(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\''+cls+' isLetter\',textContent:\''+letter+'\'}))">'
     :'<span class="'+cls+' isLetter" aria-hidden="true">'+letter+'</span>';
 }
-function entryCard(item){
+function entryCard(item,topic){
   const author=item.Author?.Nick||"anonim";
-  return '<article class="entryCard" id="entry-'+Number(item.Id||0)+'"><div class="entryText">'+linkify(item.Content||"")+'</div><footer><a class="authorLink" href="?q=@'+encodeURIComponent(author)+'">'+avatarImg(item.AvatarUrl,author,"miniAvatar")+'@'+escapeHtml(author)+'</a><a class="entryDate" href="https://eksisozluk.com/entry/'+Number(item.Id||0)+'" target="_blank" rel="noopener noreferrer" title="ekşi sözlük\'te aç">'+escapeHtml(trDate(item.Created))+'</a><span>★ '+Number(item.FavoriteCount||0)+'</span><span>yorum '+Number(item.CommentCount||0)+'</span><a class="entryId" href="?entry='+Number(item.Id||0)+'">#'+Number(item.Id||0)+"</a></footer></article>";
+  const context=topic&&typeof topic==="object"
+    ?'<div class="entryContext"><a class="entryTopic" href="?topic='+Number(topic.Id||0)+'">'+escapeHtml(topic.Title||"başlık")+'</a>'+(item.IsPinnedOnProfile?'<span class="pinnedTag">sabitlenmiş</span>':'')+'</div>'
+    :'';
+  return '<article class="entryCard" id="entry-'+Number(item.Id||0)+'">'+context+'<div class="entryText">'+linkify(item.Content||"")+'</div><footer><a class="authorLink" href="?q=@'+encodeURIComponent(author)+'">'+avatarImg(item.AvatarUrl,author,"miniAvatar")+'@'+escapeHtml(author)+'</a><a class="entryDate" href="https://eksisozluk.com/entry/'+Number(item.Id||0)+'" target="_blank" rel="noopener noreferrer" title="ekşi sözlük\'te aç">'+escapeHtml(trDate(item.Created))+'</a><span>★ '+Number(item.FavoriteCount||0)+'</span><span>yorum '+Number(item.CommentCount||0)+'</span><a class="entryId" href="?entry='+Number(item.Id||0)+'">#'+Number(item.Id||0)+"</a></footer></article>";
 }
 function setupChrome(){
   const theme=$("#theme");
@@ -265,6 +268,25 @@ async function loadEntry(id,query){
     '<section class="readingColumn">'+(data.Entries||[]).map(entryCard).join("")+"</section>";
   setupChrome();
 }
+async function loadAuthorEntries(nick,page){
+  nick=String(nick||"").trim().slice(0,80);
+  if(!nick){location.replace("./");return;}
+  if(!currentApiBase()){errorView("Yazarın entry'leri için canlı API gerekli.");return;}
+  const data=await apiGet("/v1/user-entries",{nick,page});
+  const items=(data.Entries||[]).filter(w=>w&&w.Entry);
+  const total=Math.max(1,Number(data.PageCount||1));
+  const actualPage=Math.min(Math.max(1,Number(data.PageIndex||page)),total);
+  const picture=items.find(w=>w.Entry.AvatarUrl)?.Entry.AvatarUrl||"";
+  const cards=items.map(w=>entryCard(w.Entry,w.TopicId||{})).join("");
+  $("#app").innerHTML=header("@"+nick)+
+    '<section class="detailHero authorHero"><div class="authorHeading">'+avatarImg(picture,nick,"miniAvatar heroAvatar")+'<div><p class="eyebrow">yazarın entry\'leri · sayfa '+actualPage+' / '+total+' · <a class="sourceLink" href="https://eksisozluk.com/biri/'+encodeURIComponent(nick)+'" target="_blank" rel="noopener noreferrer">ekşi\'de aç ↗</a></p><h1>@'+escapeHtml(nick)+'</h1></div></div><a class="saveButton" href="?q=@'+encodeURIComponent(nick)+'">profile dön</a></section>'+
+    pager(actualPage,total,{author:nick})+
+    '<section class="entries">'+(cards||'<p class="empty">bu sayfada entry yok.</p>')+'</section>'+
+    pager(actualPage,total,{author:nick})+
+    '<a class="backLink" href="?q=@'+encodeURIComponent(nick)+'">← @'+escapeHtml(nick)+' profiline dön</a>';
+  document.title="@"+nick+" — entry'ler · Sözlük Okuru";
+  setupChrome();
+}
 async function loadUser(nick,query){
   if(!currentApiBase()){
     $("#app").innerHTML=header(query)+'<section class="profileHero"><span class="avatar">'+escapeHtml(nick.slice(0,1).toLocaleUpperCase("tr"))+'</span><div><p class="eyebrow">yazar profili</p><h1>@'+escapeHtml(nick)+'</h1><p>Canlı API bağlandığında gerçek profil bilgileri burada görünecek.</p></div></section><section class="profileStats"><div><strong>—</strong><span>entry</span></div><div><strong>—</strong><span>takipçi</span></div><div><strong>—</strong><span>takip</span></div><div><strong>—</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
@@ -272,7 +294,7 @@ async function loadUser(nick,query){
   }
   const data=await apiGet("/v1/user",{nick});
   const info=data.UserInfo||{},identity=info.UserIdentifier||{},counts=info.EntryCounts||{},karma=info.Karma||{};
-  $("#app").innerHTML=header(query)+'<section class="profileHero">'+avatarImg(data.Picture,identity.Nick||nick,"avatar")+'<div><p class="eyebrow">yazar profili · <a class="sourceLink" href="https://eksisozluk.com/biri/'+encodeURIComponent(identity.Nick||nick)+'" target="_blank" rel="noopener noreferrer">profili ekşi\'de aç ↗</a></p><h1>@'+escapeHtml(identity.Nick||nick)+'</h1><p>'+escapeHtml(data.Biograpyh||"biyografi yok")+'</p></div></section><section class="profileStats"><div><strong>'+escapeHtml(counts.Total||0)+'</strong><span>entry</span></div><div><strong>'+escapeHtml(data.FollowerCount||0)+'</strong><span>takipçi</span></div><div><strong>'+escapeHtml(data.FollowingsCount||0)+'</strong><span>takip</span></div><div><strong>'+escapeHtml(karma.Name||"—")+'</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
+  $("#app").innerHTML=header(query)+'<section class="profileHero">'+avatarImg(data.Picture,identity.Nick||nick,"avatar")+'<div><p class="eyebrow">yazar profili · <a class="sourceLink" href="https://eksisozluk.com/biri/'+encodeURIComponent(identity.Nick||nick)+'" target="_blank" rel="noopener noreferrer">profili ekşi\'de aç ↗</a></p><h1>@'+escapeHtml(identity.Nick||nick)+'</h1><p>'+escapeHtml(data.Biograpyh||"biyografi yok")+'</p></div></section><section class="profileStats"><div class="statLinkWrap"><a class="statLink" href="?author='+encodeURIComponent(identity.Nick||nick)+'" title="entry\'leri gör"><strong>'+escapeHtml(counts.Total||0)+'</strong><span>entry →</span></a></div><div><strong>'+escapeHtml(data.FollowerCount||0)+'</strong><span>takipçi</span></div><div><strong>'+escapeHtml(data.FollowingsCount||0)+'</strong><span>takip</span></div><div><strong>'+escapeHtml(karma.Name||"—")+'</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
   setupChrome();
 }
 
@@ -286,6 +308,7 @@ async function render(){
   loadingView();
   try{
     if(topicId)return await loadTopic(topicId,page,!qs.has("page"));
+    if(qs.get("author"))return await loadAuthorEntries(qs.get("author"),page);
     if(entryParam||query.startsWith("#"))return await loadEntry(entryParam||num(query.slice(1),0),query);
     if(query.startsWith("@"))return await loadUser(query.slice(1).trim(),query);
     return await loadHome(query,feedName,page);

@@ -62,3 +62,31 @@ test('current-day jump still finds entries beyond page 250', async () => {
   assert.equal(located.entryId, 305);
   assert.ok(requests.some(p => p > 250));
 });
+
+test('author entries page lists entries with their topics and pages past 250', async () => {
+  for (const page of [1, 251, 307]) {
+    const { context, app } = client(`?author=${encodeURIComponent('kuzey yildizi')}&page=${page}`);
+    context.fetch = async url => {
+      const u = new URL(url);
+      assert.equal(u.pathname, '/v1/user-entries');
+      assert.equal(u.searchParams.get('nick'), 'kuzey yildizi');
+      assert.equal(Number(u.searchParams.get('page')), page);
+      return Response.json({ ok: true, data: { PageIndex: page, PageCount: 307, Entries: [
+        { TopicId: { Id: 6371703, Title: 'uyku kalitesini artıran şeyler' }, Entry: { Id: 102265904, Content: `entry on page ${page}`, Author: { Nick: 'kuzey yildizi' }, Created: '2020-02-18T10:54:38', IsPinnedOnProfile: page === 1 } }
+      ] } });
+    };
+    await vm.runInContext('render()', context);
+    assert.match(app.innerHTML, /href="\?topic=6371703">uyku kalitesini artıran şeyler<\/a>/);
+    assert.match(app.innerHTML, new RegExp(`entry on page ${page}`));
+    assert.match(app.innerHTML, /https:\/\/eksisozluk\.com\/entry\/102265904/);
+    assert.equal(app.innerHTML.includes('sabitlenmiş'), page === 1);
+    if (page < 307) assert.ok(app.innerHTML.includes(`author=kuzey+yildizi&page=${page+1}`) || app.innerHTML.includes(`author=kuzey%20yildizi&page=${page+1}`));
+  }
+});
+
+test('topic entries stay free of topic context lines', async () => {
+  const { context, app } = client('?topic=998540&page=2');
+  context.fetch = async () => Response.json({ ok: true, data: { Id: 998540, Title: 't', PageIndex: 2, PageCount: 3, Entries: [{ Id: 1, Content: 'x', Author: { Nick: 'a' } }], EntryCounts: { Total: 30 } } });
+  await vm.runInContext('render()', context);
+  assert.ok(!app.innerHTML.includes('entryContext'));
+});
