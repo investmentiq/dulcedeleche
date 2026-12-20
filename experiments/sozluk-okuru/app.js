@@ -160,7 +160,7 @@ function pager(page,total,params){
 }
 function entryCard(item){
   const author=item.Author?.Nick||"anonim";
-  return '<article class="entryCard" id="entry-'+Number(item.Id||0)+'"><div class="entryText">'+linkify(item.Content||"")+'</div><footer><a href="?q=@'+encodeURIComponent(author)+'">@'+escapeHtml(author)+'</a><span>'+escapeHtml(trDate(item.Created))+'</span><span>★ '+Number(item.FavoriteCount||0)+'</span><span>yorum '+Number(item.CommentCount||0)+'</span><a class="entryId" href="?entry='+Number(item.Id||0)+'">#'+Number(item.Id||0)+"</a></footer></article>";
+  return '<article class="entryCard" id="entry-'+Number(item.Id||0)+'"><div class="entryText">'+linkify(item.Content||"")+'</div><footer><a href="?q=@'+encodeURIComponent(author)+'">@'+escapeHtml(author)+'</a><a class="entryDate" href="https://eksisozluk.com/entry/'+Number(item.Id||0)+'" target="_blank" rel="noopener noreferrer" title="ekşi sözlük\'te aç">'+escapeHtml(trDate(item.Created))+'</a><span>★ '+Number(item.FavoriteCount||0)+'</span><span>yorum '+Number(item.CommentCount||0)+'</span><a class="entryId" href="?entry='+Number(item.Id||0)+'">#'+Number(item.Id||0)+"</a></footer></article>";
 }
 function setupChrome(){
   const theme=$("#theme");
@@ -210,7 +210,7 @@ async function loadHome(query,feedName,page){
   const day=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long"}).format(now);
   const weekday=new Intl.DateTimeFormat("tr-TR",{weekday:"long"}).format(now);
   $("#app").innerHTML=header(query)+
-    '<section class="hero"><div><p class="eyebrow">ekşi sözlük, gürültüsü azaltılmış</p><h1>'+(query?"“"+escapeHtml(query)+"”":"Ne konuşuluyor?")+'</h1><p class="intro">'+(query?topics.length+" sonuç gösteriliyor. Başlığa geçmek için bir sonuca dokun.":"Gündemi sakin bir akışta oku. Başlıkları tara, entry’lerde ara ve kaldığın yeri kaybetme.")+'</p></div><div class="dateCard"><span>'+day+'</span><strong>'+weekday+'</strong><small>anonim · salt okunur</small></div></section>'+
+    '<section class="hero"><div><p class="eyebrow">sözlük, gürültüsü azaltılmış</p><h1>'+(query?"“"+escapeHtml(query)+"”":"Ne konuşuluyor?")+'</h1><p class="intro">'+(query?topics.length+" sonuç gösteriliyor. Başlığa geçmek için bir sonuca dokun.":"Gündemi sakin bir akışta oku. Başlıkları tara, entry’lerde ara ve kaldığın yeri kaybetme.")+'</p></div><div class="dateCard"><span>'+day+'</span><strong>'+weekday+'</strong><small>anonim · salt okunur</small></div></section>'+
     '<nav class="tabs"><a class="'+(!query&&feedName==="popular"?"active":"")+'" href="?feed=popular">gündem</a><a class="'+(!query&&feedName==="today"?"active":"")+'" href="?feed=today">bugün</a><a class="'+(!query&&feedName==="debe"?"active":"")+'" href="?feed=debe">debe</a></nav>'+
     '<section class="contentGrid"><div>'+topics.map((t,i)=>topicCard(t,i,query?"arama sonucu":labels[feedName])).join("")+
     pager(page,total,query?{q:query}:{feed:feedName})+"</div>"+aside()+"</section>";
@@ -234,7 +234,7 @@ async function loadTopic(id,page,preferCurrentDay=false){
   const actualPage=Number(data.PageIndex||page);
   const isSaved=saved().some(x=>x.id===Number(data.Id||id));
   $("#app").innerHTML=header()+
-    '<section class="detailHero"><div><p class="eyebrow">başlık · '+escapeHtml(data.EntryCounts?.Total??"")+' entry</p><h1>'+escapeHtml(data.Title||"")+'</h1></div><button class="saveButton" id="save" data-id="'+Number(data.Id||id)+'" data-title="'+escapeHtml(data.Title||"")+'">'+(isSaved?"✓ listemde":"+ listeme ekle")+'</button></section>'+
+    '<section class="detailHero"><div><p class="eyebrow">başlık · '+escapeHtml(data.EntryCounts?.Total??"")+' entry · <a class="sourceLink" href="https://eksisozluk.com/?q='+encodeURIComponent(data.Title||"")+'" target="_blank" rel="noopener noreferrer">ekşi\'de aç ↗</a></p><h1>'+escapeHtml(data.Title||"")+'</h1></div><button class="saveButton" id="save" data-id="'+Number(data.Id||id)+'" data-title="'+escapeHtml(data.Title||"")+'">'+(isSaved?"✓ listemde":"+ listeme ekle")+'</button></section>'+
     '<div class="topicTools"><a class="topicBack" href="./">← gündeme dön</a>'+pager(actualPage,Number(data.PageCount||1),{topic:id})+'</div>'+
     '<section class="readingColumn">'+(data.Entries||[]).map(entryCard).join("")+pager(actualPage,Number(data.PageCount||1),{topic:id})+"</section>";
   setupChrome();
@@ -250,7 +250,7 @@ async function loadEntry(id,query){
   if(currentApiBase())data=await apiGet("/v1/entry",{id});
   else data={Id:5423457,Title:SAMPLE_DATA.popular[0].Title,Entries:SAMPLE_ENTRIES.slice(0,1)};
   $("#app").innerHTML=header(query)+
-    '<section class="detailHero"><div><p class="eyebrow">tek entry · #'+id+'</p><h1>'+escapeHtml(data.Title||"")+'</h1></div><a class="saveButton" href="?topic='+Number(data.Id||0)+'">başlığın tamamı →</a></section>'+
+    '<section class="detailHero"><div><p class="eyebrow">tek entry · #'+id+' · <a class="sourceLink" href="https://eksisozluk.com/entry/'+Number(id)+'" target="_blank" rel="noopener noreferrer">ekşi\'de aç ↗</a></p><h1>'+escapeHtml(data.Title||"")+'</h1></div><a class="saveButton" href="?topic='+Number(data.Id||0)+'">başlığın tamamı →</a></section>'+
     '<section class="readingColumn">'+(data.Entries||[]).map(entryCard).join("")+"</section>";
   setupChrome();
 }
@@ -261,7 +261,7 @@ async function loadUser(nick,query){
   }
   const data=await apiGet("/v1/user",{nick});
   const info=data.UserInfo||{},identity=info.UserIdentifier||{},counts=info.EntryCounts||{},karma=info.Karma||{};
-  $("#app").innerHTML=header(query)+'<section class="profileHero"><span class="avatar">'+escapeHtml(nick.slice(0,1).toLocaleUpperCase("tr"))+'</span><div><p class="eyebrow">yazar profili</p><h1>@'+escapeHtml(identity.Nick||nick)+'</h1><p>'+escapeHtml(data.Biograpyh||"biyografi yok")+'</p></div></section><section class="profileStats"><div><strong>'+escapeHtml(counts.Total||0)+'</strong><span>entry</span></div><div><strong>'+escapeHtml(data.FollowerCount||0)+'</strong><span>takipçi</span></div><div><strong>'+escapeHtml(data.FollowingsCount||0)+'</strong><span>takip</span></div><div><strong>'+escapeHtml(karma.Name||"—")+'</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
+  $("#app").innerHTML=header(query)+'<section class="profileHero"><span class="avatar">'+escapeHtml(nick.slice(0,1).toLocaleUpperCase("tr"))+'</span><div><p class="eyebrow">yazar profili · <a class="sourceLink" href="https://eksisozluk.com/biri/'+encodeURIComponent(identity.Nick||nick)+'" target="_blank" rel="noopener noreferrer">profili ekşi\'de aç ↗</a></p><h1>@'+escapeHtml(identity.Nick||nick)+'</h1><p>'+escapeHtml(data.Biograpyh||"biyografi yok")+'</p></div></section><section class="profileStats"><div><strong>'+escapeHtml(counts.Total||0)+'</strong><span>entry</span></div><div><strong>'+escapeHtml(data.FollowerCount||0)+'</strong><span>takipçi</span></div><div><strong>'+escapeHtml(data.FollowingsCount||0)+'</strong><span>takip</span></div><div><strong>'+escapeHtml(karma.Name||"—")+'</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
   setupChrome();
 }
 
