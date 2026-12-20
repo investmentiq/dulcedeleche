@@ -158,9 +158,20 @@ function pager(page,total,params){
     '<label>sayfa</label><input name="page" type="number" min="1" max="'+total+'" value="'+page+'"><span>/ '+total+'</span><button>git</button></form><div class="pagerSteps">'+
     (page<total?'<a href="'+make(page+1)+'">sonraki →</a><a href="'+make(total)+'">son »</a>':'<a class="disabled">son »</a>')+"</div></nav>";
 }
+// Profile pictures come from Ekşi's own image server; anything else is ignored.
+function safeAvatar(url){
+  try{const u=new URL(String(url||""));return u.protocol==="https:"&&u.hostname==="img.ekstat.com"?u.href:"";}catch{return "";}
+}
+function avatarImg(url,nick,cls){
+  const src=safeAvatar(url);
+  const letter=escapeHtml(String(nick||"?").slice(0,1).toLocaleUpperCase("tr"));
+  return src
+    ?'<img class="'+cls+'" src="'+escapeHtml(src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\''+cls+' isLetter\',textContent:\''+letter+'\'}))">'
+    :'<span class="'+cls+' isLetter" aria-hidden="true">'+letter+'</span>';
+}
 function entryCard(item){
   const author=item.Author?.Nick||"anonim";
-  return '<article class="entryCard" id="entry-'+Number(item.Id||0)+'"><div class="entryText">'+linkify(item.Content||"")+'</div><footer><a href="?q=@'+encodeURIComponent(author)+'">@'+escapeHtml(author)+'</a><a class="entryDate" href="https://eksisozluk.com/entry/'+Number(item.Id||0)+'" target="_blank" rel="noopener noreferrer" title="ekşi sözlük\'te aç">'+escapeHtml(trDate(item.Created))+'</a><span>★ '+Number(item.FavoriteCount||0)+'</span><span>yorum '+Number(item.CommentCount||0)+'</span><a class="entryId" href="?entry='+Number(item.Id||0)+'">#'+Number(item.Id||0)+"</a></footer></article>";
+  return '<article class="entryCard" id="entry-'+Number(item.Id||0)+'"><div class="entryText">'+linkify(item.Content||"")+'</div><footer><a class="authorLink" href="?q=@'+encodeURIComponent(author)+'">'+avatarImg(item.AvatarUrl,author,"miniAvatar")+'@'+escapeHtml(author)+'</a><a class="entryDate" href="https://eksisozluk.com/entry/'+Number(item.Id||0)+'" target="_blank" rel="noopener noreferrer" title="ekşi sözlük\'te aç">'+escapeHtml(trDate(item.Created))+'</a><span>★ '+Number(item.FavoriteCount||0)+'</span><span>yorum '+Number(item.CommentCount||0)+'</span><a class="entryId" href="?entry='+Number(item.Id||0)+'">#'+Number(item.Id||0)+"</a></footer></article>";
 }
 function setupChrome(){
   const theme=$("#theme");
@@ -261,7 +272,7 @@ async function loadUser(nick,query){
   }
   const data=await apiGet("/v1/user",{nick});
   const info=data.UserInfo||{},identity=info.UserIdentifier||{},counts=info.EntryCounts||{},karma=info.Karma||{};
-  $("#app").innerHTML=header(query)+'<section class="profileHero"><span class="avatar">'+escapeHtml(nick.slice(0,1).toLocaleUpperCase("tr"))+'</span><div><p class="eyebrow">yazar profili · <a class="sourceLink" href="https://eksisozluk.com/biri/'+encodeURIComponent(identity.Nick||nick)+'" target="_blank" rel="noopener noreferrer">profili ekşi\'de aç ↗</a></p><h1>@'+escapeHtml(identity.Nick||nick)+'</h1><p>'+escapeHtml(data.Biograpyh||"biyografi yok")+'</p></div></section><section class="profileStats"><div><strong>'+escapeHtml(counts.Total||0)+'</strong><span>entry</span></div><div><strong>'+escapeHtml(data.FollowerCount||0)+'</strong><span>takipçi</span></div><div><strong>'+escapeHtml(data.FollowingsCount||0)+'</strong><span>takip</span></div><div><strong>'+escapeHtml(karma.Name||"—")+'</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
+  $("#app").innerHTML=header(query)+'<section class="profileHero">'+avatarImg(data.Picture,identity.Nick||nick,"avatar")+'<div><p class="eyebrow">yazar profili · <a class="sourceLink" href="https://eksisozluk.com/biri/'+encodeURIComponent(identity.Nick||nick)+'" target="_blank" rel="noopener noreferrer">profili ekşi\'de aç ↗</a></p><h1>@'+escapeHtml(identity.Nick||nick)+'</h1><p>'+escapeHtml(data.Biograpyh||"biyografi yok")+'</p></div></section><section class="profileStats"><div><strong>'+escapeHtml(counts.Total||0)+'</strong><span>entry</span></div><div><strong>'+escapeHtml(data.FollowerCount||0)+'</strong><span>takipçi</span></div><div><strong>'+escapeHtml(data.FollowingsCount||0)+'</strong><span>takip</span></div><div><strong>'+escapeHtml(karma.Name||"—")+'</strong><span>karma</span></div></section><a class="backLink" href="./">← gündeme dön</a>';
   setupChrome();
 }
 
